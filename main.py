@@ -23,10 +23,20 @@ def validate(text):
         return "entry is %d chars, over the %d limit" % (len(text), MAX_CHARS)
     if "\n" in text or "\r" in text:
         return "entry must be a single line"
+    if any(ord(ch) < 0x20 and ch not in ("\t",) for ch in text):
+        return "entry contains a control character"
+    if text != text.strip():
+        return "entry has leading or trailing whitespace"
     return None
 
 
 def main():
+    # Validate the raw constant first: a hidden newline or stray whitespace
+    # in ENTRY must fail loudly instead of being silently cleaned away.
+    error = validate(ENTRY)
+    if error is not None:
+        print("error: entry constant invalid: " + error, file=sys.stderr)
+        return 1
     text = ENTRY.strip()
     error = validate(text)
     if error is not None:
